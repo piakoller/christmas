@@ -4,6 +4,7 @@ import { euro, safeUrl } from "../lib/format.js";
 import { StoredImages } from "../lib/images.js";
 import { notify } from "../lib/push.js";
 import { Comments } from "../lib/comments.js";
+import { Settlement, isSettlementVisible } from "./settlement.js";
 import {
   BUCKET, loadGifts, saveWish, deleteWish, saveSuggestion, deleteSuggestion,
   claim, unclaim, markPurchased, undoPurchased, setReimbursed, parsePrice,
@@ -14,18 +15,21 @@ const TABS = [
   { key: "andere", label: "🎄 Andere" },
   { key: "vorschlaege", label: "🤫 Ideen" },
   { key: "besorgungen", label: "🛒 Einkäufe" },
+  { key: "abrechnung", label: "🧾 Abrechnung", visible: isSettlementVisible },
 ];
 
 export function WishlistPage({ params }) {
-  const { season } = useApp();
-  const tab = TABS.some((t) => t.key === params.tab) ? params.tab : "meine";
+  const app = useApp();
+  const { season } = app;
+  const tabs = TABS.filter((t) => !t.visible || t.visible(app));
+  const tab = tabs.some((t) => t.key === params.tab) ? params.tab : "meine";
   const { data, error, loading, reload } = useLoader(() => loadGifts(season), [season]);
 
   return html`
     <${BackLink} />
     <h1>🎁 Wunschliste</h1>
     <div class="tabs" role="tablist">
-      ${TABS.map((t) => html`<button role="tab" aria-selected=${tab === t.key} class=${tab === t.key ? "active" : ""}
+      ${tabs.map((t) => html`<button role="tab" aria-selected=${tab === t.key} class=${tab === t.key ? "active" : ""}
         onClick=${() => navigate("wunschliste", { tab: t.key })}>${t.label}</button>`)}
     </div>
     ${error && html`<${Alert} kind="error">${error.message}<//>`}
@@ -33,7 +37,8 @@ export function WishlistPage({ params }) {
     ${data && tab === "meine" && html`<${MyWishes} data=${data} reload=${reload} />`}
     ${data && tab === "andere" && html`<${OthersWishes} data=${data} reload=${reload} />`}
     ${data && tab === "vorschlaege" && html`<${Suggestions} data=${data} reload=${reload} />`}
-    ${data && tab === "besorgungen" && html`<${Shopping} data=${data} reload=${reload} />`}`;
+    ${data && tab === "besorgungen" && html`<${Shopping} data=${data} reload=${reload} />`}
+    ${tab === "abrechnung" && html`<${Settlement} />`}`;
 }
 
 // ---------------------------------------------------------------------------

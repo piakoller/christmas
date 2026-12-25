@@ -426,3 +426,15 @@ span.chip { display: inline-flex; align-items: center; }
 .overlay img { max-width: 100%; max-height: 90vh; border-radius: var(--radius); }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(5.5rem + env(safe-area-inset-bottom)); z-index: 60; background: var(--green); color: #fff; padding: .6rem 1rem; border-radius: 999px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
 @media (min-width: 761px) { .toast { bottom: 2rem; } }
+
+/* Abrechnung nach Weihnachten */
+.settle-wrap { padding: .25rem .5rem; overflow-x: auto; }
+.settle-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.settle-table th, .settle-table td { text-align: right; padding: .5rem .35rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.settle-table th { font-weight: 600; color: var(--muted); font-size: .8rem; }
+.settle-table .name-col { text-align: left; font-weight: 600; }
+.settle-table td.due { color: var(--danger); font-weight: 700; }
+.settle-table td.ok { color: var(--ok); font-weight: 700; }
+.settle-table tfoot td { font-weight: 800; border-bottom: 0; }
+.settle-table .bar { height: 4px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: .3rem; max-width: 9rem; }
+.settle-table .bar > div { height: 100%; }
