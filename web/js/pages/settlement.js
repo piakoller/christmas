@@ -28,14 +28,17 @@ export function Settlement() {
     ? "Die Abrechnung ist noch nicht eingerichtet (SQL-Migration fehlt)." : error.message}<//>`;
   if (loading && !data) return html`<${Loading} />`;
 
-  const bought = data.filter((p) => p.purchased);
-  const open = data.filter((p) => !p.purchased);
+  // Geschenke an die Eltern sind ein Geschenk der Kinder: nicht Teil der Abrechnung, Preis bleibt geheim
+  // (die Datenbank lässt sie ebenfalls weg; hier zur Sicherheit auch)
+  const rows = data.filter((p) => p.recipient !== "Eltern");
+  const bought = rows.filter((p) => p.purchased);
+  const open = rows.filter((p) => !p.purchased);
   const total = sum(bought);
   const refundable = bought.filter(needsRefund);
   const toRefund = sum(refundable);
   const paid = sum(refundable.filter((p) => p.reimbursed));
 
-  // Budget: nur Geschenke für einzelne Personen. Familiengeschenke (für W11, „Eltern“ oder „Kinder“)
+  // Budget: nur Geschenke für einzelne Personen. Familiengeschenke (für W11 oder „Kinder“)
   // werden erstattet, zählen aber für niemanden zum Budget.
   const personNames = new Set(people.map((p) => p.name));
   const familyGifts = bought.filter((p) => !personNames.has(p.recipient));
